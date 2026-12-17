@@ -35,6 +35,11 @@ def _place(grid, rng, far=True):
     rows, cols = len(grid), len(grid[0])
     open_cells = [(r, c) for r in range(rows) for c in range(cols)
                   if grid[r][c] == '.']
+    while len(open_cells) < 2:  # carve cells so S and E both fit
+        r, c = rng.randrange(rows), rng.randrange(cols)
+        if grid[r][c] == '#':
+            grid[r][c] = '.'
+            open_cells.append((r, c))
     if far:
         s = min(open_cells, key=lambda p: p[0] + p[1])
         e = max(open_cells, key=lambda p: p[0] + p[1])
@@ -70,6 +75,8 @@ def lattice(rows, cols, rng, extra=0.0):
 
 def perfect(rows, cols, rng, open_p=0.0, border=True):
     """Perfect maze on odd grid; open_p>0 knocks extra walls (loops)."""
+    if rows < 3 or cols < 3:
+        return random_walls(rows, cols, 0.3, rng)
     if rows % 2 == 0:
         rows -= 1
     if cols % 2 == 0:
@@ -95,7 +102,7 @@ def perfect(rows, cols, rng, open_p=0.0, border=True):
             for c in range(1, cols - 1):
                 if g[r][c] == '#' and rng.random() < open_p:
                     g[r][c] = '.'
-    if not border:  # shave the outer wall ring
+    if not border and rows >= 5 and cols >= 5:  # shave the outer wall ring
         g = [row[1:-1] for row in g[1:-1]]
     return _place(g, rng)
 
